@@ -1,0 +1,6 @@
+{
+  "name": "Bandeira Porcelanas — Catálogo Digital",
+  "description": "Catálogo digital de fotos em porcelana e placas personalizadas em granito e aço inox com solicitação de orçamento via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

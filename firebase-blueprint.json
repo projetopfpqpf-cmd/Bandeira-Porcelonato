@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Catalog product category for Bandeira Porcelanas",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the category"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-friendly category slug"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Short category description"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Representative category photo path or URL"
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether category is visible in public catalog"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["name", "slug", "description", "imageUrl", "order", "active", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Porcelain photo or memorial plaque product item",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Product model name"
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Reference category document ID"
+        },
+        "subcategory": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Model grouping inside category"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Detailed product characteristics"
+        },
+        "dimensions": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Primary dimensions label"
+        },
+        "availableDimensions": {
+          "type": "array",
+          "description": "Selectable dimensions list (max 15)"
+        },
+        "formats": {
+          "type": "array",
+          "description": "Optional format or finish choices (max 10)"
+        },
+        "price": {
+          "type": "number",
+          "description": "Optional unit price in BRL (null when quote-only)"
+        },
+        "requiresQuote": {
+          "type": "boolean",
+          "description": "True when price is custom quote only"
+        },
+        "goldTrimNote": {
+          "type": "boolean",
+          "description": "Shows note about additional value for gold trim"
+        },
+        "maxCharacters": {
+          "type": "number",
+          "description": "Maximum engraved characters allowed (null if unlimited)"
+        },
+        "photoSlots": {
+          "type": "number",
+          "description": "Number of porcelain photos included in plaque"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Primary product photo path or URL"
+        },
+        "gallery": {
+          "type": "array",
+          "description": "Additional gallery image paths or URLs (max 8)"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Shown in featured section on home"
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Available for customer selection"
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order inside catalog"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "categoryId",
+        "subcategory",
+        "description",
+        "dimensions",
+        "availableDimensions",
+        "formats",
+        "requiresQuote",
+        "goldTrimNote",
+        "photoSlots",
+        "imageUrl",
+        "gallery",
+        "featured",
+        "available",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "CompanySettings": {
+      "title": "CompanySettings",
+      "description": "Official Bandeira Porcelanas contact and business hours settings",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "segment": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "whatsappDigits": {
+          "type": "string",
+          "pattern": "^[0-9]{10,15}$",
+          "maxLength": 20
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "instagram": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "facebook": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "onlineHours": {
+          "type": "array",
+          "description": "Online service schedule lines (max 6)"
+        },
+        "inPersonHours": {
+          "type": "array",
+          "description": "In-person service schedule lines (max 6)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "tagline",
+        "segment",
+        "whatsapp",
+        "whatsappDigits",
+        "address",
+        "instagram",
+        "facebook",
+        "onlineHours",
+        "inPersonHours",
+        "updatedAt"
+      ]
+    },
+    "QuoteRequest": {
+      "title": "QuoteRequest",
+      "description": "Customer quote request with selected items and uploaded photo links",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": ["online", "presencial"],
+          "maxLength": 20
+        },
+        "hasOriginalPhoto": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "generalNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "items": {
+          "type": "array",
+          "description": "Requested product items with customization (max 30)"
+        },
+        "uploadedPhotos": {
+          "type": "array",
+          "description": "Stored photo URLs uploaded by customer (max 10)"
+        },
+        "totalItems": {
+          "type": "number"
+        },
+        "estimatedTotal": {
+          "type": "number"
+        },
+        "hasUnpricedItems": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["novo", "em_atendimento", "orcado", "concluido"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "customerName",
+        "customerPhone",
+        "city",
+        "neighborhood",
+        "serviceType",
+        "hasOriginalPhoto",
+        "generalNotes",
+        "items",
+        "uploadedPhotos",
+        "totalItems",
+        "hasUnpricedItems",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator document keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 20
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Public product categories managed by admin"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public catalog products managed by admin"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CompanySettings" },
+      "description": "Official company settings document (company)"
+    },
+    "/quoteRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/QuoteRequest" },
+      "description": "Customer quote submissions (write-only for customers, read/manage for admin)"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin users"
+    }
+  }
+}

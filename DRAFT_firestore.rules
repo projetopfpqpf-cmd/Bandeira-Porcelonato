@@ -1,0 +1,207 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'projetopfpqpf@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'imageUrl', 'order', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'description', 'imageUrl', 'order', 'active', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$')
+        && data.description is string && data.description.size() <= 400
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.active is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'categoryId', 'subcategory', 'description', 'dimensions',
+          'availableDimensions', 'formats', 'requiresQuote', 'goldTrimNote',
+          'photoSlots', 'imageUrl', 'gallery', 'featured', 'available', 'order', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'categoryId', 'subcategory', 'description', 'dimensions',
+          'availableDimensions', 'formats', 'price', 'requiresQuote', 'goldTrimNote',
+          'maxCharacters', 'photoSlots', 'imageUrl', 'gallery', 'featured', 'available', 'order', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.categoryId is string && data.categoryId.size() >= 2 && data.categoryId.size() <= 80 && data.categoryId.matches('^[a-zA-Z0-9_-]+$')
+        && data.subcategory is string && data.subcategory.size() <= 80
+        && data.description is string && data.description.size() <= 1000
+        && data.dimensions is string && data.dimensions.size() <= 80
+        && data.availableDimensions is list && data.availableDimensions.size() <= 15
+        && (data.availableDimensions.size() == 0 || (data.availableDimensions[0] is string && data.availableDimensions[0].size() <= 50))
+        && data.formats is list && data.formats.size() <= 10
+        && (data.formats.size() == 0 || (data.formats[0] is string && data.formats[0].size() <= 60))
+        && (!('price' in data) || data.price == null || (data.price is number && data.price >= 0 && data.price <= 1000000))
+        && data.requiresQuote is bool
+        && data.goldTrimNote is bool
+        && (!('maxCharacters' in data) || data.maxCharacters == null || (data.maxCharacters is number && data.maxCharacters >= 0 && data.maxCharacters <= 5000))
+        && data.photoSlots is number && data.photoSlots >= 0 && data.photoSlots <= 10
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.gallery is list && data.gallery.size() <= 8
+        && (data.gallery.size() == 0 || (data.gallery[0] is string && data.gallery[0].size() <= 500))
+        && data.featured is bool
+        && data.available is bool
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCompanySettings(data) {
+      return data.keys().hasAll([
+          'name', 'tagline', 'segment', 'whatsapp', 'whatsappDigits',
+          'address', 'instagram', 'facebook', 'onlineHours', 'inPersonHours', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'tagline', 'segment', 'whatsapp', 'whatsappDigits',
+          'address', 'instagram', 'facebook', 'onlineHours', 'inPersonHours', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.tagline is string && data.tagline.size() <= 200
+        && data.segment is string && data.segment.size() <= 160
+        && data.whatsapp is string && data.whatsapp.size() <= 40
+        && data.whatsappDigits is string && data.whatsappDigits.size() >= 10 && data.whatsappDigits.size() <= 20 && data.whatsappDigits.matches('^[0-9]+$')
+        && data.address is string && data.address.size() <= 240
+        && data.instagram is string && data.instagram.size() <= 80
+        && data.facebook is string && data.facebook.size() <= 80
+        && data.onlineHours is list && data.onlineHours.size() <= 6
+        && (data.onlineHours.size() == 0 || (data.onlineHours[0] is string && data.onlineHours[0].size() <= 140))
+        && data.inPersonHours is list && data.inPersonHours.size() <= 6
+        && (data.inPersonHours.size() == 0 || (data.inPersonHours[0] is string && data.inPersonHours[0].size() <= 140))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidQuoteRequest(data) {
+      return data.keys().hasAll([
+          'customerName', 'customerPhone', 'city', 'neighborhood', 'serviceType',
+          'hasOriginalPhoto', 'generalNotes', 'items', 'uploadedPhotos',
+          'totalItems', 'hasUnpricedItems', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'customerName', 'customerPhone', 'city', 'neighborhood', 'serviceType',
+          'hasOriginalPhoto', 'generalNotes', 'items', 'uploadedPhotos',
+          'totalItems', 'estimatedTotal', 'hasUnpricedItems', 'status', 'createdAt'
+        ])
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 8 && data.customerPhone.size() <= 30
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80
+        && data.serviceType is string && data.serviceType in ['online', 'presencial']
+        && data.hasOriginalPhoto is string && data.hasOriginalPhoto.size() <= 80
+        && data.generalNotes is string && data.generalNotes.size() <= 1000
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30 && data.items[0] is map
+        && data.uploadedPhotos is list && data.uploadedPhotos.size() <= 10
+        && (data.uploadedPhotos.size() == 0 || (data.uploadedPhotos[0] is string && data.uploadedPhotos[0].size() <= 500))
+        && data.totalItems is number && data.totalItems >= 1 && data.totalItems <= 500
+        && (!('estimatedTotal' in data) || data.estimatedTotal == null || (data.estimatedTotal is number && data.estimatedTotal >= 0 && data.estimatedTotal <= 10000000))
+        && data.hasUnpricedItems is bool
+        && data.status is string && data.status in ['novo', 'em_atendimento', 'orcado', 'concluido']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.role is string && data.role == 'admin'
+        && data.addedAt == request.time;
+    }
+
+    // Categories: public catalog read, admin-only write
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming());
+      allow update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'imageUrl', 'order', 'active', 'updatedAt']);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Products: public catalog read, admin-only write
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isAdmin() && isValidProduct(incoming());
+      allow update: if isValidId(productId) && isAdmin() && isValidProduct(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'categoryId', 'subcategory', 'description', 'dimensions',
+          'availableDimensions', 'formats', 'price', 'requiresQuote', 'goldTrimNote',
+          'maxCharacters', 'photoSlots', 'imageUrl', 'gallery', 'featured', 'available', 'order', 'updatedAt'
+        ]);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Company settings: public read, admin-only write
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create: if isValidId(settingId) && settingId == 'company' && isAdmin() && isValidCompanySettings(incoming());
+      allow update: if isValidId(settingId) && settingId == 'company' && isAdmin() && isValidCompanySettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tagline', 'segment', 'whatsapp', 'whatsappDigits',
+          'address', 'instagram', 'facebook', 'onlineHours', 'inPersonHours', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Quote requests: PII protected! Public can create validated 'novo' quote; only Admin can read/list/update/delete
+    match /quoteRequests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId)
+        && isValidQuoteRequest(incoming())
+        && incoming().status == 'novo'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidQuoteRequest(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'generalNotes']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // Connection test doc
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}
